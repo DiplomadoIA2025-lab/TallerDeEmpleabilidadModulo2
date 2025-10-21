@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 2: El CV para el Robot (ATS)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .slide {
+            transition: opacity 0.5s ease-in-out;
+            width: 100%;
+        }
+        .slide-content {
+            animation: fadeIn 0.8s ease-in-out;
+            position: relative;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-btn {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(129, 140, 248, 0.4);
+        }
+        .input-field {
+             background-color: #334155;
+             border: 1px solid #475569;
+             border-radius: 8px;
+             padding: 0.75rem;
+             color: white;
+             transition: all 0.2s ease-in-out;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px #38bdf844;
+        }
+        .prompt-box {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-left: 4px solid #f59e0b;
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 1rem;
+            position: relative;
+        }
+        .summary-box {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            position: relative;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+         .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #475569;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #64748B;
+        }
+        .help-btn {
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            background-color: #fbbf24;
+            color: #422006;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(251, 191, 36, 0.3);
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        .help-btn:hover {
+            transform: scale(1.1);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background-color: #1e293b;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.95);
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl">
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-700 rounded-full h-2.5 mb-4">
+            <div id="progressBar" class="bg-sky-500 h-2.5 rounded-full" style="width: 0%; transition: width 0.5s ease-in-out;"></div>
+        </div>
+
+        <!-- Slides Container -->
+        <div id="slidesContainer" class="bg-slate-800 rounded-lg shadow-2xl p-6 md:p-10 relative min-h-[600px] flex items-center">
+            
+            <!-- Slide 1: Welcome -->
+            <div class="slide">
+                <div class="slide-content text-center">
+                    <button class="help-btn" data-slide="0">?</button>
+                    <span class="text-sky-400 font-semibold">Guía de Empleabilidad en IA</span>
+                    <h1 class="text-4xl md:text-5xl font-bold mt-2 mb-4">Módulo 2: El CV para el Robot (ATS)</h1>
+                    <p class="text-slate-400 max-w-2xl mx-auto mb-8">La mayoría de empresas grandes en Colombia usan un software (ATS) para filtrar hojas de vida. Este robot no ve diseños, solo lee texto. Un CV muy creativo puede ser descartado antes de que un humano lo vea. ¡Vamos a crear una versión a prueba de robots!</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Golden Rules -->
+            <div class="slide hidden">
+                <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="1">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-6 text-center">Las 5 Reglas de Oro del CV para ATS</h3>
+                    <ul class="space-y-4 text-slate-300">
+                        <li class="flex items-start"><span class="text-sky-400 font-bold mr-3 text-xl">1.</span> <div><strong class="text-white">Formato de una Sola Columna:</strong> Sin tablas ni divisiones. Todo el texto de arriba hacia abajo, como un documento simple.</div></li>
+                        <li class="flex items-start"><span class="text-sky-400 font-bold mr-3 text-xl">2.</span> <div><strong class="text-white">Cero Elementos Gráficos:</strong> No uses imágenes, logos, iconos ni barras de progreso para tus habilidades.</div></li>
+                        <li class="flex items-start"><span class="text-sky-400 font-bold mr-3 text-xl">3.</span> <div><strong class="text-white">Fuentes Estándar:</strong> Usa Arial, Calibri, Georgia o Times New Roman. Son las más legibles para los robots.</div></li>
+                        <li class="flex items-start"><span class="text-sky-400 font-bold mr-3 text-xl">4.</span> <div><strong class="text-white">Títulos de Sección Claros:</strong> Usa los nombres estándar: "Experiencia Laboral", "Educación", "Proyectos", etc.</div></li>
+                        <li class="flex items-start"><span class="text-sky-400 font-bold mr-3 text-xl">5.</span> <div><strong class="text-white">Guarda como .docx o PDF de texto:</strong> El robot debe poder seleccionar y copiar tu texto. Si lo guarda como imagen, es invisible.</div></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- NEW Slide 3: How ATS Works -->
+            <div class="slide hidden">
+                <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="2">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-6 text-center">¿Cómo Piensa un Robot ATS?</h3>
+                    <div class="space-y-5 text-slate-300">
+                        <div class="flex items-center">
+                            <div class="rounded-full bg-slate-700 text-sky-400 w-10 h-10 flex-shrink-0 flex items-center justify-center font-bold text-lg mr-4">1</div>
+                            <div>
+                                <h4 class="font-bold text-white">Parsing (Análisis Sintáctico)</h4>
+                                <p class="text-sm">El ATS "lee" tu documento y extrae el texto, intentando clasificarlo en secciones (Nombre, Experiencia, etc.). Las columnas, tablas e imágenes lo confunden y hacen que lea mal tu información.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="rounded-full bg-slate-700 text-sky-400 w-10 h-10 flex-shrink-0 flex items-center justify-center font-bold text-lg mr-4">2</div>
+                            <div>
+                                <h4 class="font-bold text-white">Keyword Matching (Coincidencia de Palabras Clave)</h4>
+                                <p class="text-sm">Compara las palabras de tu CV con las de la oferta de trabajo. Busca habilidades (Python, SQL), herramientas (Power BI, Excel) y conceptos (Machine Learning). No entiende sinónimos, busca la palabra exacta.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="rounded-full bg-slate-700 text-sky-400 w-10 h-10 flex-shrink-0 flex items-center justify-center font-bold text-lg mr-4">3</div>
+                            <div>
+                                <h4 class="font-bold text-white">Scoring y Ranking (Puntuación y Clasificación)</h4>
+                                <p class="text-sm">Te asigna un puntaje de compatibilidad basado en cuántas palabras clave coinciden. Luego, ordena a todos los candidatos de mayor a menor puntaje. El reclutador solo revisará los perfiles del top.</p>
+                            </div>
+                        </div>
+                    </div>
+                     <p class="mt-8 text-center bg-sky-900/50 text-sky-300 border border-sky-700 p-3 rounded-lg"><strong>En resumen:</strong> Tu misión es hacerle el trabajo fácil al robot, usando un formato simple y las mismas palabras de la oferta.</p>
+                </div>
+            </div>
+            
+            <!-- Slide 4: Taller Práctico -->
+            <div class="slide hidden">
+                 <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="3">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-2">Taller Práctico: Construye tu CV ATS</h3>
+                    <p class="text-slate-400 mb-4">Es hora de aplicar las reglas. Pega aquí el contenido completo de tu "Documento Maestro" que creamos en el Módulo 1.</p>
+                    <textarea id="master_doc_input" rows="15" class="input-field w-full" placeholder="Pega aquí el contenido de tu Documento Maestro..."></textarea>
+                </div>
+            </div>
+
+             <!-- Slide 5: Integrar Keywords -->
+            <div class="slide hidden">
+                 <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="4">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-2">El Toque Final: Palabras Clave</h3>
+                    <p class="text-slate-400 mb-4">El ATS busca coincidencias. Pega una descripción de una vacante real de LinkedIn, Elempleo, etc., para la que quieras adaptar tu hoja de vida.</p>
+                    <textarea id="job_desc_input" rows="15" class="input-field w-full" placeholder="Pega aquí la descripción completa de la oferta de trabajo..."></textarea>
+                </div>
+            </div>
+
+            <!-- Slide 6: Prompt Profesional -->
+            <div class="slide hidden">
+                 <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="5">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-2">Sastrería con IA</h3>
+                    <p class="text-slate-400 mb-4">Ahora, vamos a pedirle a Gemini que actúe como un reclutador y nos ayude a "sintonizar" nuestro CV con la vacante. Este prompt es oro puro.</p>
+                     <div class="prompt-box text-sm">
+                        <button class="copy-btn" onclick="copyDynamicPrompt()">Copiar</button>
+                        <p class="font-bold">Actúa como un reclutador técnico experto (Tech Recruiter) especializado en la contratación de perfiles de IA para empresas en Colombia.</p>
+                        <p class="mt-2">Mi hoja de vida base es:</p>
+                        <p class="font-mono bg-slate-900 p-2 rounded my-2 text-sky-300" id="prompt_cv_content">"[Contenido de tu CV se insertará aquí]"</p>
+                        <p>Estoy aplicando a esta oferta de trabajo:</p>
+                        <p class="font-mono bg-slate-900 p-2 rounded my-2 text-sky-300" id="prompt_job_content">"[Descripción de la vacante se insertará aquí]"</p>
+                        <p class="mt-2">Tu tarea es analizar ambos textos y generar una versión optimizada de mi hoja de vida en texto plano, ideal para un sistema ATS. Debes:</p>
+                        <ul class="list-disc list-inside my-2">
+                            <li>Reescribir el "Perfil Profesional" para que refleje los requisitos clave de la vacante.</li>
+                            <li>Reenfocar los logros de mi "Experiencia Laboral" y "Proyectos" para que resalten las habilidades que la oferta menciona.</li>
+                            <li>Integrar de forma natural las palabras clave más importantes de la oferta en mi hoja de vida.</li>
+                        </ul>
+                        <p class="mt-2 text-yellow-300 font-bold">Importante: No inventes ninguna habilidad o experiencia. Basa todas tus sugerencias 100% en la información que te proporcioné en mi CV base.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Slide -->
+            <div class="slide hidden">
+                <div class="slide-content text-center w-full">
+                    <button class="help-btn" data-slide="6">?</button>
+                    <h1 class="text-4xl font-bold mb-4 text-green-400">¡Tu CV para ATS está Listo!</h1>
+                    <p class="text-slate-300 text-lg max-w-2xl mx-auto mb-6">Este es el texto que debes usar en portales de empleo. Cópialo y pégalo en un documento de Word o Google Docs.</p>
+                    <div id="summary" class="summary-box text-left text-sm mb-6">
+                        <button class="copy-btn" onclick="copySummary()">Copiar</button>
+                        <p>Tu CV optimizado aparecerá aquí...</p>
+                    </div>
+                    <p class="text-slate-400 font-semibold">Nombra el archivo: <strong>TuNombre_TuApellido_CV_ATS.docx</strong></p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between mt-6">
+            <button id="prevBtn" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-2 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Anterior</button>
+            <button id="nextBtn" class="nav-btn text-white font-bold py-2 px-6 rounded-lg transition-colors">Siguiente</button>
+        </div>
+    </div>
+    
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal-overlay">
+        <div class="modal-content">
+            <h4 id="modalTitle" class="text-2xl font-bold text-yellow-400 mb-4"></h4>
+            <p id="modalText" class="text-slate-300"></p>
+            <button id="closeModalBtn" class="w-full mt-6 bg-yellow-500 hover:bg-yellow-400 text-yellow-950 font-bold py-2 px-4 rounded-lg">¡Entendido!</button>
+        </div>
+    </div>
+
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const helpBtns = document.querySelectorAll('.help-btn');
+        const helpModal = document.getElementById('helpModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        const helpContent = [
+            { title: "El Primer Filtro: El Robot", text: "¡Parce, póngale cuidado a esto! Antes de que un man de recursos humanos vea su hoja de vida, un robot la lee. Si tiene muchas imágenes o cosas raras, el robot se enreda y bota su hoja a la basura. Aquí vamos a hacerla 'a prueba de tontos', ¡pero para robots!" },
+            { title: "Las Reglas del Juego", text: "Esto es sencillo, como jugar tejo: apúntele a lo simple. Nada de adornos, nada de colores, nada de fotos. Solo texto claro y ordenado. Piense que le está escribiendo una carta a una máquina, ¡vaya al grano y sin rodeos!" },
+            { title: "Traductor de Robot a Humano", text: "Parce, imagine que el ATS es como un celador de discoteca muy estricto que solo tiene una lista. Si su nombre no está EXACTAMENTE como en la lista, no entra. El robot no piensa 'Ah, este man sabe de 'análisis de datos', que es parecido a 'ciencia de datos''. ¡No! Él busca la palabra exacta. Por eso es clave que usemos las mismas palabras que la oferta de trabajo. Le estamos dando al 'celador' exactamente lo que quiere oír para que nos deje pasar a la fiesta." },
+            { title: "¡Manos a la Obra!", text: "Recuerda el 'Documento Maestro' que hicimos antes, ¿el que tiene toda la información? Có-pie-lo y pé-gue-lo todito aquí. Sin miedo. Este será nuestro 'barro' para empezar a moldear el CV perfecto para los robots." },
+            { title: "Hablando el Idioma de la Empresa", text: "¿Vio una oferta bacana en Elempleo o LinkedIn? ¡Tráigala para acá! Vamos a 'robarle' las palabras clave. Si ellos piden 'Power BI' y usted lo sabe usar, esa palabra TIENE que estar en su hoja de vida. Es como darle al robot las palabras secretas." },
+            { title: "¡El Asistente Personal!", text: "Este prompt es su mejor parcero. Le está dando a la IA las instrucciones exactas para que coja su información y la de la empresa, y las mezcle para crear la hoja de vida perfecta para ESA oferta. ¡Es como tener un experto en contratación personal trabajando para usted!" },
+            { title: "¡Lo Logró, Fiera!", text: "¡Listo el pollo! Este texto que ve aquí es oro. Cópielo, péguelo en un Word, póngale un nombre de archivo serio y ¡listo! Este es el que va a subir a todas las plataformas. ¡Acaba de pasar el nivel más difícil del juego de la contratación!" }
+        ];
+
+        let cvData = '';
+        let jobData = '';
+
+        function showSlide(index) {
+            slides.forEach((slide) => slide.classList.add('hidden'));
+            if(slides[index]) {
+                slides[index].classList.remove('hidden');
+            }
+        }
+
+        function updateUI() {
+            const progressPercentage = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            prevBtn.disabled = currentSlide === 0;
+
+            if (currentSlide === 5) { // Prompt slide, index is now 5
+                cvData = document.getElementById('master_doc_input').value;
+                jobData = document.getElementById('job_desc_input').value;
+                document.getElementById('prompt_cv_content').innerText = cvData || "[Pega el contenido de tu CV en el paso anterior]";
+                document.getElementById('prompt_job_content').innerText = jobData || "[Pega la descripción de la vacante en el paso anterior]";
+            }
+
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.classList.add('hidden');
+                generateSummary();
+            } else {
+                 nextBtn.classList.remove('hidden');
+            }
+        }
+
+        function generateSummary() {
+            const summaryContainer = document.getElementById('summary');
+            const atsFriendlyText = cvData.replace(/(\r\n|\n|\r)/gm, "\n").trim();
+            const existingButton = summaryContainer.querySelector('.copy-btn');
+            summaryContainer.innerText = atsFriendlyText || "No se ingresó contenido del Documento Maestro.";
+            if (existingButton) {
+                summaryContainer.prepend(existingButton);
+            }
+        }
+        
+        function copySummary() {
+            const summaryContainer = document.getElementById('summary');
+            const textToCopy = summaryContainer.innerText.replace('Copiar', '').trim();
+            const button = summaryContainer.querySelector('.copy-btn');
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                button.innerText = '¡Copiado!';
+                setTimeout(() => {
+                    button.innerText = 'Copiar';
+                }, 2000);
+            });
+        }
+        
+        function copyDynamicPrompt() {
+            const buttonElement = event.target;
+            const promptCvText = document.getElementById('prompt_cv_content').innerText;
+            const promptJobText = document.getElementById('prompt_job_content').innerText;
+            const staticPromptParts = buttonElement.parentElement.innerText.split(promptCvText);
+            const finalPromptText = staticPromptParts[0] + promptCvText + staticPromptParts[1].split(promptJobText)[0] + promptJobText + staticPromptParts[1].split(promptJobText)[1];
+            
+            navigator.clipboard.writeText(finalPromptText.replace('Copiar', '').trim()).then(() => {
+                const originalText = buttonElement.innerText;
+                buttonElement.innerText = '¡Copiado!';
+                setTimeout(() => {
+                    buttonElement.innerText = "Copiar";
+                }, 2000);
+            });
+        }
+
+        function openHelpModal(slideIndex) {
+            const content = helpContent[slideIndex];
+            if (content) {
+                modalTitle.innerText = content.title;
+                modalText.innerText = content.text;
+                helpModal.classList.add('active');
+            }
+        }
+
+        function closeHelpModal() {
+            helpModal.classList.remove('active');
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+                updateUI();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+                updateUI();
+            }
+        });
+
+        helpBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const slideIndex = parseInt(btn.getAttribute('data-slide'));
+                openHelpModal(slideIndex);
+            });
+        });
+
+        closeModalBtn.addEventListener('click', closeHelpModal);
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                closeHelpModal();
+            }
+        });
+
+        // Initial setup
+        showSlide(currentSlide);
+        updateUI();
+    </script>
+</body>
+</html>
+
